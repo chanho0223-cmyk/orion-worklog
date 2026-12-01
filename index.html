@@ -377,6 +377,7 @@ a.smsbtn{background:#fff; color:var(--ink); border:1px solid var(--line)}
 .catbar button.on{background:var(--brand); border-color:var(--brand); color:#fff; box-shadow:0 3px 10px rgba(192,43,79,.22)}
 .catbar button .n{font-size:11.5px; font-weight:800; opacity:.7}
 .catbar button.on .n{opacity:.85}
+.catbar button{white-space:nowrap; overflow:hidden}
 /* 입금 탭에서는 사이렌 바를 숨겨 한 화면에 더 보이게 (감시는 계속 동작) */
 body.cat-pay .sirenbar, body.cat-pay .monstatus{display:none}
 
@@ -2491,8 +2492,7 @@ function updateCatTabs(){
   var tn = $('#catNTask'), pn = $('#catNPay');
   if(tn) tn.textContent = tasks.length ? ' ' + tasks.length : '';
   if(pn){
-    var un = payments.filter(function(p){ return !p.paid; }).length;
-    pn.textContent = payments.length ? ' ' + payments.length + (un ? ' · 미입금 ' + un : '') : '';
+    pn.textContent = payments.length ? ' ' + payments.length : '';
   }
 }
 
