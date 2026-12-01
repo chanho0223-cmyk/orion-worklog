@@ -3,7 +3,7 @@
 오리온글로벌 업무일지를 휴대폰 홈 화면에 빨간 OR 로고로 설치해 쓰기 위한 웹 배포본입니다.
 
 - 주소: **https://chanho0223-cmyk.github.io/orion-worklog/**
-- `index.html` — 업무일지 앱 (데이터는 브라우저 localStorage에 저장)
+- `index.html` — 업무일지 + 입금내역 앱 (데이터는 브라우저 localStorage에 저장)
 - `manifest.webmanifest`, `icon-*.png` — 홈 화면 추가용 이름·빨간 OR 로고 아이콘
 - `sw.js` — 오프라인 캐시
 
@@ -25,5 +25,5 @@ git push origin main:gh-pages      # 이 푸시 후 1분 안에 사이트에 반
 
 ## 데이터
 
-업무 데이터는 이 주소의 브라우저 저장소에 남습니다. 기존에 내려받은 HTML 파일로 쓰던 데이터는
+업무 데이터는 이 주소의 브라우저 저장소에 남습니다. 업무는 `orion_worklog_v1`, 입금내역은 `orion_payments_v1` 에 따로 저장되고, 설정의 `JSON 백업` 은 둘을 함께 담습니다(구버전 백업도 그대로 복원됩니다). 기존에 내려받은 HTML 파일로 쓰던 데이터는
 따로 저장되므로, 앱의 `JSON 백업` → 새 주소에서 `백업 불러오기`로 옮깁니다.

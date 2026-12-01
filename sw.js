@@ -1,5 +1,5 @@
 /* 오리온글로벌 업무일지 — 오프라인 캐시 서비스워커 */
-const CACHE = 'orion-worklog-v1';
+const CACHE = 'orion-worklog-v2';
 const ASSETS = [
   './',
   './index.html',

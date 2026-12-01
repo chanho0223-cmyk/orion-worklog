@@ -366,6 +366,48 @@ a.smsbtn{background:#fff; color:var(--ink); border:1px solid var(--line)}
   .stat .l{font-size:10px}
   .volwrap input[type=range]{width:48px}
 }
+
+/* ══ 카테고리 탭 (업무일지 / 입금내역) ══════════════════ */
+.catbar{display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:9px}
+.catbar button{
+  min-height:46px; border:1px solid var(--line); background:#fff; border-radius:12px;
+  font-size:15px; font-weight:800; color:var(--ink3); display:flex; align-items:center;
+  justify-content:center; gap:6px; letter-spacing:-.02em;
+}
+.catbar button.on{background:var(--brand); border-color:var(--brand); color:#fff; box-shadow:0 3px 10px rgba(192,43,79,.22)}
+.catbar button .n{font-size:11.5px; font-weight:800; opacity:.7}
+.catbar button.on .n{opacity:.85}
+/* 입금 탭에서는 사이렌 바를 숨겨 한 화면에 더 보이게 (감시는 계속 동작) */
+body.cat-pay .sirenbar, body.cat-pay .monstatus{display:none}
+
+/* ══ 입금내역 ═══════════════════════════════════════════ */
+.pstats{display:grid; grid-template-columns:repeat(3,1fr); gap:7px; margin-bottom:10px}
+.stat.pstat .n{font-size:19px}
+.stat.pstat .s{font-size:11px; font-weight:800; margin-top:2px; font-variant-numeric:tabular-nums; letter-spacing:-.02em}
+.stat.pstat .l{font-size:11px}
+.stat.pstat.p-all{border-top-color:#6B7280} .stat.pstat.p-all .n{color:#374151} .stat.pstat.p-all .s{color:var(--ink2)}
+.stat.pstat.p-unpaid{border-top-color:#EA580C} .stat.pstat.p-unpaid .n{color:#C2410C} .stat.pstat.p-unpaid .s{color:#C2410C}
+.stat.pstat.p-paid{border-top-color:#15803D} .stat.pstat.p-paid .n{color:#15803D} .stat.pstat.p-paid .s{color:#15803D}
+.paycard{border-left:3px solid #EA580C}
+.paycard.paid{border-left-color:#15803D; opacity:1}
+.badge.p-unpaid{background:var(--warn-l); color:#B45309; border-color:#FCD9A8}
+.badge.p-paid{background:#E3F5E9; color:#15803D; border-color:#BFE3C9}
+.payamt{margin-top:7px; font-size:22px; font-weight:900; letter-spacing:-.03em; font-variant-numeric:tabular-nums; color:var(--ink)}
+.payamt .w{font-size:14px; font-weight:800; color:var(--ink3); margin-left:2px}
+.payamt.empty{font-size:13px; font-weight:700; color:var(--ink3)}
+.paytog{display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:9px}
+.paytog button{
+  min-height:44px; border-radius:11px; border:1px solid var(--line); background:#fff;
+  font-size:13.5px; font-weight:800; color:var(--ink2);
+}
+.paytog button.on{background:#E6F5EE; border-color:#15803D; color:#12784F}
+.paytog button.on.was{background:var(--warn-l); border-color:#EA580C; color:#9A4E00}
+.paylive{font-size:12.5px; font-weight:800; color:var(--brand-d); margin:6px 0 11px; font-variant-numeric:tabular-nums}
+.seg.twocol{grid-template-columns:1fr 1fr}
+.seg.twocol button{min-height:46px}
+@media(min-width:520px){ .seg.twocol{grid-template-columns:1fr 1fr} }
+/* 인쇄에서는 탭·입금 화면 숨김 */
+@media print{ .catbar{display:none} #viewPay{display:none!important} }
 </style>
 </head>
 <body>
@@ -395,6 +437,10 @@ a.smsbtn{background:#fff; color:var(--ink); border:1px solid var(--line)}
     <button class="iconbtn" id="btnSettings" title="설정" aria-label="설정">⚙️</button>
   </div>
 
+  <nav class="catbar" id="catTabs" aria-label="카테고리 전환">
+    <button type="button" data-cat="tasks" class="on">📋 업무일지<span class="n" id="catNTask"></span></button>
+    <button type="button" data-cat="pay">💰 입금내역<span class="n" id="catNPay"></span></button>
+  </nav>
   <div class="sirenbar">
     <button class="siren-toggle" id="btnMonitor" aria-pressed="false"><span class="dot"></span><span id="monLabel">사이렌 감시 켜기</span></button>
     <button class="siren-stop" id="btnStop" disabled>■ 정지</button>
@@ -407,7 +453,7 @@ a.smsbtn{background:#fff; color:var(--ink); border:1px solid var(--line)}
   <div class="monstatus" id="monStatus"></div>
 </header>
 
-<main class="wrap">
+<main class="wrap" id="viewTasks">
   <div class="printonly printhead">
     <img src="data:image/png;base64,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" alt="">
     <div>
@@ -461,6 +507,52 @@ a.smsbtn{background:#fff; color:var(--ink); border:1px solid var(--line)}
 </main>
 
 <button class="fab" id="btnAdd"><span class="plus">+</span> 업무 등록</button>
+
+<!-- ── 입금내역 ── -->
+<main class="wrap" id="viewPay" hidden>
+  <section class="stats pstats" id="payStats">
+    <button class="stat pstat p-all" data-pfilter="all"><div class="n" id="pnTotal">0</div><div class="s" id="psTotal">0원</div><div class="l">전체</div></button>
+    <button class="stat pstat p-unpaid" data-pfilter="unpaid"><div class="n" id="pnUnpaid">0</div><div class="s" id="psUnpaid">0원</div><div class="l">입금전(미수금)</div></button>
+    <button class="stat pstat p-paid" data-pfilter="paid"><div class="n" id="pnPaid">0</div><div class="s" id="psPaid">0원</div><div class="l">입금완료</div></button>
+  </section>
+
+  <div class="chips" id="payChips">
+    <button class="chip on" data-pfilter="all">전체</button>
+    <button class="chip" data-pfilter="unpaid">💰 입금전</button>
+    <button class="chip" data-pfilter="paid">✅ 입금완료</button>
+  </div>
+
+  <div class="toolbar">
+    <div class="searchbox">
+      <span class="ic">🔍</span>
+      <input type="search" id="pSearch" placeholder="업체명·제품명·입금자명·전화번호 검색" autocomplete="off" enterkeyhint="search">
+      <button class="clr" id="pSearchClear" aria-label="검색 지우기" hidden>✕</button>
+    </div>
+    <div class="selwrap">
+      <select id="pSortSel" aria-label="정렬">
+        <option value="ship">발송일 최신 순</option>
+        <option value="shipOld">발송일 오래된 순</option>
+        <option value="payDate">입금일 최신 순</option>
+        <option value="amount">금액 큰 순</option>
+        <option value="amountAsc">금액 작은 순</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="rowbtns" style="margin:0 0 9px">
+    <button class="btn ghost sm" id="pBtnCsv">📊 입금내역 CSV</button>
+    <button class="btn ghost sm" id="pBtnSummary">📋 입금 요약 복사</button>
+  </div>
+
+  <div class="listhead">
+    <div id="pListCount"></div>
+    <div id="pListSum"></div>
+  </div>
+
+  <section id="payList"></section>
+</main>
+
+<button class="fab" id="btnAddPay" hidden><span class="plus">+</span> 입금 등록</button>
 
 <!-- ── 업무 등록/수정 ── -->
 <div class="modal" id="formModal" hidden>
@@ -629,6 +721,11 @@ a.smsbtn{background:#fff; color:var(--ink); border:1px solid var(--line)}
         <button class="btn ghost sm" id="btnPrint2">🖨 인쇄 / PDF</button>
         <button class="btn ghost sm" id="btnSaveApp">💾 앱 파일 저장</button>
       </div>
+      <div class="rowbtns">
+        <button class="btn ghost sm" id="btnPayCsv">💰 입금내역 CSV</button>
+        <button class="btn ghost sm" id="btnPaySummary">📋 입금 요약 복사</button>
+        <button class="btn danger ghost sm" id="btnWipePay">입금내역 전체 삭제</button>
+      </div>
       <input type="file" id="restoreFile" accept=".json,application/json" hidden>
       <div class="hr"></div>
       <div style="display:flex; align-items:center; justify-content:space-between; gap:8px">
@@ -695,6 +792,97 @@ a.smsbtn{background:#fff; color:var(--ink); border:1px solid var(--line)}
         <button class="btn ghost sm" id="btnSaveIcon">🖼 로고 이미지 저장 (PNG)</button>
         <button class="btn ghost sm" id="btnSaveApp2">💾 앱 파일 저장 (.html)</button>
       </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── 입금 등록/수정 ── -->
+<div class="modal" id="payModal" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="payTitle">
+    <div class="sheet-head">
+      <h2 id="payTitle">입금 등록</h2>
+      <button class="iconbtn" data-close="payModal" aria-label="닫기">✕</button>
+    </div>
+    <div class="sheet-body">
+      <div class="field">
+        <span>입금 상태</span>
+        <div class="seg twocol" id="p-status">
+          <button type="button" data-ps="입금전" class="on">💰 입금전</button>
+          <button type="button" data-ps="입금완료">✅ 입금완료</button>
+        </div>
+      </div>
+      <label class="field">
+        <span>업체명 (거래처) *</span>
+        <input type="text" id="p-client" placeholder="예: 대명상사" autocomplete="off" enterkeyhint="next">
+      </label>
+      <label class="field">
+        <span>전화번호</span>
+        <input type="tel" id="p-phone" placeholder="010-0000-0000" inputmode="tel" autocomplete="off">
+        <div class="hint">숫자만 입력하면 010-1234-5678 형태로 정리되고, 아래 전화·문자 버튼이 바로 연결됩니다</div>
+      </label>
+      <div class="phoneacts" id="p-phoneacts" hidden>
+        <a id="p-call" class="call" href="#">📞 전화 걸기</a>
+        <a id="p-sms" href="#">💬 문자 보내기</a>
+      </div>
+      <label class="field">
+        <span>제품명</span>
+        <input type="text" id="p-product" placeholder="예: 오리팩 OP-400" autocomplete="off">
+      </label>
+      <div class="row2">
+        <label class="field">
+          <span>수량</span>
+          <input type="text" id="p-qty" placeholder="예: 2대" inputmode="numeric" autocomplete="off">
+        </label>
+        <label class="field">
+          <span>금액(원)</span>
+          <input type="text" id="p-amount" placeholder="3,000,000" inputmode="numeric" autocomplete="off">
+        </label>
+      </div>
+      <div class="paylive" id="p-total">총액 0원</div>
+      <div class="row2">
+        <label class="field">
+          <span>발송날짜</span>
+          <input type="date" id="p-ship">
+        </label>
+        <label class="field">
+          <span>입금일</span>
+          <input type="date" id="p-paydate">
+          <div class="hint">입금완료로 바꾸면 오늘 날짜가 자동 입력됩니다</div>
+        </label>
+      </div>
+      <div class="row2">
+        <label class="field">
+          <span>입금자명</span>
+          <input type="text" id="p-depositor" placeholder="예: 홍길동" autocomplete="off">
+        </label>
+        <label class="field">
+          <span>결제수단</span>
+          <select id="p-method">
+            <option>계좌이체</option>
+            <option>카드</option>
+            <option>현금</option>
+            <option>어음</option>
+            <option>기타</option>
+          </select>
+        </label>
+      </div>
+      <div class="field">
+        <span>세금계산서</span>
+        <div class="seg twocol" id="p-tax">
+          <button type="button" data-tax="미발행" class="on">미발행</button>
+          <button type="button" data-tax="발행완료">발행완료</button>
+        </div>
+      </div>
+      <label class="field">
+        <span>비고</span>
+        <textarea id="p-note" rows="2" placeholder="기타 메모"></textarea>
+      </label>
+      <div class="hint" id="p-meta"></div>
+    </div>
+    <div class="sheet-foot">
+      <button class="btn danger ghost sm" id="btnDeletePay" hidden>삭제</button>
+      <button class="btn ghost" data-close="payModal">취소</button>
+      <button class="btn primary" id="btnSavePay">저장</button>
     </div>
   </div>
 </div>
@@ -939,7 +1127,11 @@ var ui = {
   view: 'list',
   sort: 'due',
   editId: null,
-  cal: todayStr().slice(0,7)
+  cal: todayStr().slice(0,7),
+  pcat: 'tasks',
+  pfilter: 'all',
+  pq: '',
+  psort: 'ship'
 };
 
 /* ── 5. 필터/정렬 ────────────────────────────────────────── */
@@ -995,6 +1187,8 @@ function renderAll(){
   renderList();
   renderMonitorUI();
   if(ui.view === 'cal') renderCalendar();
+  updateCatTabs();
+  if(ui.pcat === 'pay') renderPay();
 }
 
 function renderTodayLine(){
@@ -1538,14 +1732,16 @@ function exportCSV(){
 function backupJSON(){
   var data = {
     app: '오리온글로벌 업무일지',
-    version: 1,
+    version: 2,
     exportedAt: new Date().toISOString(),
     count: tasks.length,
+    paymentCount: payments.length,
     settings: settings,
-    tasks: tasks
+    tasks: tasks,
+    payments: payments
   };
   download('오리온글로벌_업무일지_백업_' + todayStr() + '.json', JSON.stringify(data, null, 2), 'application/json');
-  toast(tasks.length + '건을 백업했습니다', 'ok');
+  toast('업무 ' + tasks.length + '건 · 입금 ' + payments.length + '건을 백업했습니다', 'ok');
 }
 
 function restoreJSON(file){
@@ -1553,13 +1749,19 @@ function restoreJSON(file){
   reader.onload = function(){
     try{
       var data = JSON.parse(String(reader.result));
-      var arr = Array.isArray(data) ? data : (data.tasks || []);
-      if(!Array.isArray(arr)) throw new Error('형식 오류');
-      arr = arr.filter(function(t){ return t && (t.title || t.id); }).map(function(t){ return normalizeTask(Object.assign({}, t)); });
-      if(!arr.length){ toast('복원할 업무가 없습니다', 'err'); return; }
-      var replace = confirm('백업 파일 ' + arr.length + '건을 불러옵니다.\n\n[확인] 기존 업무를 모두 지우고 교체\n[취소] 기존 업무에 추가(중복 주의)');
+      var rawTask = Array.isArray(data) ? data : (data.tasks || []);
+      var hasPay = !Array.isArray(data) && Array.isArray(data.payments);
+      var rawPay = hasPay ? data.payments : [];
+      if(!Array.isArray(rawTask)) throw new Error('형식 오류');
+      var arr = rawTask.filter(function(t){ return t && (t.title || t.id); }).map(function(t){ return normalizeTask(Object.assign({}, t)); });
+      var pays = rawPay.filter(function(p){ return p && (p.client || p.product || p.id); }).map(function(p){ return normalizePayment(Object.assign({}, p)); });
+      if(!arr.length && !pays.length){ toast('복원할 내용이 없습니다', 'err'); return; }
+      var msg = '백업 파일을 불러옵니다.\n\n업무 ' + arr.length + '건' + (hasPay ? ' · 입금내역 ' + pays.length + '건' : '') +
+                '\n\n[확인] 기존 내용을 모두 지우고 교체\n[취소] 기존 내용에 추가(중복 주의)';
+      var replace = confirm(msg);
       if(replace){
         tasks = arr;
+        if(hasPay) payments = pays;      /* 구버전 백업(payments 없음)이면 입금내역은 그대로 둔다 */
       }else{
         var ids = {};
         tasks.forEach(function(t){ ids[t.id] = 1; });
@@ -1567,9 +1769,16 @@ function restoreJSON(file){
           if(ids[t.id]) t.id = uid();
           tasks.push(t);
         });
+        var pids = {};
+        payments.forEach(function(p){ pids[p.id] = 1; });
+        pays.forEach(function(p){
+          if(pids[p.id]) p.id = uid();
+          payments.push(p);
+        });
       }
-      saveTasks(); renderAll();
-      toast(arr.length + '건을 복원했습니다', 'ok');
+      saveTasks(); savePayments(); renderAll();
+      if(ui.pcat === 'pay') renderPay();
+      toast('업무 ' + arr.length + '건' + (pays.length ? ' · 입금 ' + pays.length + '건' : '') + '을 복원했습니다', 'ok');
     }catch(e){
       toast('백업 파일을 읽을 수 없습니다', 'err');
     }
@@ -1968,6 +2177,7 @@ function bindEvents(){
   $('#alarmGo').addEventListener('click', function(){
     Siren.stop();
     ui.filter = 'open'; ui.date = ''; ui.status = '';
+    if(ui.pcat === 'pay') setCategory('tasks');
     renderAll();
     window.scrollTo({top:0, behavior:'smooth'});
   });
@@ -2163,7 +2373,7 @@ function bindEvents(){
 function openSettings(){
   syncSettingsForm();
   showModal('setModal');
-  $('#storageInfo').textContent = '저장된 업무 ' + tasks.length + '건 · ' + (storeOk ? '이 브라우저에 저장 중' : '저장 불가 상태');
+  $('#storageInfo').textContent = '업무 ' + tasks.length + '건 · 입금 ' + payments.length + '건 · ' + (storeOk ? '이 브라우저에 저장 중' : '저장 불가 상태');
 }
 function syncSettingsForm(){
   $('#s-monitor').checked = !!settings.monitorOn;
@@ -2185,7 +2395,7 @@ function setupManifest(){
     var manifest = {
       name: '오리온글로벌 업무일지',
       short_name: '오리온 업무일지',
-      description: '오리온글로벌 업무일지 — 오늘 할 일, 진행 상태, 미처리 사이렌',
+      description: '오리온글로벌 업무일지 — 오늘 할 일·진행 상태·미처리 사이렌 + 입금내역(미수금·입금완료)',
       start_url: location.href,
       scope: './',
       display: 'standalone',
@@ -2213,7 +2423,592 @@ function setupManifest(){
   }catch(e){}
 }
 
-/* ── 15. 시작 ───────────────────────────────────────────── */
+/* ── 16. 입금내역 ────────────────────────────────────────── */
+var PAY_KEY = 'orion_payments_v1';
+var PAY_METHODS = ['계좌이체','카드','현금','어음','기타'];
+
+function uidPay(){ return 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+function wonFull(v){
+  var n = Number(numOnly(v));
+  if(!isFinite(n)) n = 0;
+  return n.toLocaleString('ko-KR') + '원';
+}
+function payAmount(p){ var n = Number(numOnly(p.amount)); return isFinite(n) ? n : 0; }
+function paySum(arr){ return arr.reduce(function(a,p){ return a + payAmount(p); }, 0); }
+function payStatusText(p){ return p.paid ? '입금완료' : '입금전'; }
+function payTitleOf(p){ return p.client || p.product || '(이름 없음)'; }
+
+var payments = (lsGet(PAY_KEY, []) || []).filter(function(p){ return p && typeof p === 'object'; });
+payments.forEach(normalizePayment);
+
+function normalizePayment(p){
+  p.id = p.id || uidPay();
+  p.client = String(p.client || '');
+  p.product = String(p.product || '');
+  p.qty = String(p.qty == null ? '' : p.qty);
+  p.amount = numOnly(p.amount);
+  p.paid = p.paid === true || p.paid === 'true' || p.status === '입금완료';
+  p.phone = formatPhone(p.phone || '');
+  p.depositor = String(p.depositor || '');
+  p.method = PAY_METHODS.indexOf(p.method) >= 0 ? p.method : '계좌이체';
+  p.tax = (p.tax === '발행완료') ? '발행완료' : '미발행';
+  p.note = String(p.note || '');
+  p.createdAt = p.createdAt || new Date().toISOString();
+  p.updatedAt = p.updatedAt || p.createdAt;
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(String(p.shipDate || ''))){
+    p.shipDate = isoDateLocal(p.createdAt) || '';
+  }
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(String(p.payDate || ''))){
+    p.payDate = p.paid ? (isoDateLocal(p.paidAt) || isoDateLocal(p.createdAt) || '') : '';
+  }
+  if(!p.paid) p.payDate = '';
+  p.payAuto = !!p.payAuto;
+  return p;
+}
+function savePayments(){ lsSet(PAY_KEY, payments); }
+
+/* ── 탭 전환 ── */
+function setCategory(cat){
+  ui.pcat = (cat === 'pay') ? 'pay' : 'tasks';
+  var payMode = ui.pcat === 'pay';
+  var vt = $('#viewTasks'), vp = $('#viewPay');
+  if(vt) vt.hidden = payMode;
+  if(vp) vp.hidden = !payMode;
+  if($('#btnAdd')) $('#btnAdd').hidden = payMode;
+  if($('#btnAddPay')) $('#btnAddPay').hidden = !payMode;
+  document.body.classList.toggle('cat-pay', payMode);
+  $$('#catTabs button').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-cat') === ui.pcat); });
+  updateCatTabs();
+  if(payMode){
+    renderPay();
+  }else{
+    renderAll();
+  }
+  try{ window.scrollTo({top:0, behavior:'auto'}); }catch(e){ window.scrollTo(0,0); }
+}
+function updateCatTabs(){
+  var tn = $('#catNTask'), pn = $('#catNPay');
+  if(tn) tn.textContent = tasks.length ? ' ' + tasks.length : '';
+  if(pn){
+    var un = payments.filter(function(p){ return !p.paid; }).length;
+    pn.textContent = payments.length ? ' ' + payments.length + (un ? ' · 미입금 ' + un : '') : '';
+  }
+}
+
+/* ── 필터/정렬 ── */
+function payMatch(p, q){
+  if(!q) return true;
+  var hay = [p.client, p.product, p.qty, p.amount, commaNum(p.amount), p.depositor, p.phone, phoneDigits(p.phone),
+             p.method, p.tax, p.note, payStatusText(p), p.shipDate, p.payDate, ydate(p.shipDate), ydate(p.payDate)]
+    .join(' ').toLowerCase();
+  return q.toLowerCase().split(/\s+/).every(function(w){ return hay.indexOf(w) >= 0; });
+}
+function filteredPayments(){
+  var arr = payments.slice();
+  if(ui.pfilter === 'unpaid') arr = arr.filter(function(p){ return !p.paid; });
+  else if(ui.pfilter === 'paid') arr = arr.filter(function(p){ return p.paid; });
+  if(ui.pq) arr = arr.filter(function(p){ return payMatch(p, ui.pq); });
+
+  if(ui.psort === 'shipOld'){
+    arr.sort(function(a,b){ return String(a.shipDate || '9999').localeCompare(String(b.shipDate || '9999')) || String(a.createdAt).localeCompare(String(b.createdAt)); });
+  }else if(ui.psort === 'payDate'){
+    arr.sort(function(a,b){
+      var ad = a.payDate || '', bd = b.payDate || '';
+      if(!ad && !bd) return String(b.shipDate || '').localeCompare(String(a.shipDate || ''));
+      if(!ad) return 1;
+      if(!bd) return -1;
+      return bd.localeCompare(ad);
+    });
+  }else if(ui.psort === 'amount'){
+    arr.sort(function(a,b){ return payAmount(b) - payAmount(a); });
+  }else if(ui.psort === 'amountAsc'){
+    arr.sort(function(a,b){ return payAmount(a) - payAmount(b); });
+  }else{
+    /* 발송일 최신 순 (발송일 없으면 등록일 기준), 입금전 먼저 */
+    arr.sort(function(a,b){
+      if(a.paid !== b.paid) return a.paid ? 1 : -1;
+      var d = String(b.shipDate || '').localeCompare(String(a.shipDate || ''));
+      if(d) return d;
+      return String(b.createdAt).localeCompare(String(a.createdAt));
+    });
+  }
+  return arr;
+}
+
+/* ── 렌더 ── */
+function renderPay(){
+  if(!$('#viewPay')) return;
+  renderPayStats();
+  renderPayChips();
+  renderPayCount();
+  renderPayList();
+  updateCatTabs();
+}
+
+function renderPayStats(){
+  var total = payments.length;
+  var unpaid = payments.filter(function(p){ return !p.paid; });
+  var paid = payments.filter(function(p){ return p.paid; });
+  if($('#pnTotal')) $('#pnTotal').textContent = total;
+  if($('#psTotal')) $('#psTotal').textContent = wonFull(paySum(payments));
+  if($('#pnUnpaid')) $('#pnUnpaid').textContent = unpaid.length;
+  if($('#psUnpaid')) $('#psUnpaid').textContent = wonFull(paySum(unpaid));
+  if($('#pnPaid')) $('#pnPaid').textContent = paid.length;
+  if($('#psPaid')) $('#psPaid').textContent = wonFull(paySum(paid));
+  $$('#payStats .stat').forEach(function(el){
+    el.classList.toggle('active', el.getAttribute('data-pfilter') === ui.pfilter);
+  });
+}
+
+function renderPayChips(){
+  var total = payments.length;
+  var un = payments.filter(function(p){ return !p.paid; }).length;
+  $$('#payChips .chip').forEach(function(c){
+    var f = c.getAttribute('data-pfilter');
+    c.classList.toggle('on', f === ui.pfilter);
+    if(c.hasAttribute('data-label')) return;
+    if(f === 'all') c.textContent = '전체 (' + total + ')';
+    else if(f === 'unpaid') c.textContent = '💰 입금전 (' + un + ')';
+    else c.textContent = '✅ 입금완료 (' + (total - un) + ')';
+  });
+}
+
+function renderPayCount(){
+  var arr = filteredPayments();
+  var label = ({all:'전체', unpaid:'입금전', paid:'입금완료'}[ui.pfilter] || '전체');
+  var h = '<b>' + esc(label) + '</b> ' + arr.length + '건';
+  if(ui.pq) h += ' · “' + esc(ui.pq) + '”';
+  $('#pListCount').innerHTML = h;
+  $('#pListSum').innerHTML = arr.length ? ('합계 <b>' + wonFull(paySum(arr)) + '</b>') : '';
+}
+
+function paySmsBody(p){
+  var head = '[오리온글로벌] ' + (p.client ? p.client + ' / ' : '') + (p.product || '입금 안내') + (p.qty ? ' ' + p.qty : '');
+  var lines = [head];
+  if(p.amount) lines.push('금액 ' + won(p.amount));
+  if(p.shipDate) lines.push('발송일 ' + ydate(p.shipDate));
+  if(p.paid){
+    lines.push(p.payDate ? ('입금일 ' + ydate(p.payDate) + ' 입금 확인되었습니다.') : '입금 확인되었습니다.');
+    lines.push('감사합니다.');
+  }else{
+    lines.push('아직 입금이 확인되지 않았습니다. 입금 부탁드립니다.');
+  }
+  return lines.join('\n');
+}
+function paySmsHref(p){
+  var sep = /iPhone|iPad|iPod/.test(navigator.userAgent) ? '&' : '?';
+  return 'sms:' + phoneDigits(p.phone) + sep + 'body=' + encodeURIComponent(paySmsBody(p));
+}
+
+function payCardHTML(p){
+  var paid = !!p.paid;
+  var h = '<article class="card paycard' + (paid ? ' paid' : '') + '" data-id="' + esc(p.id) + '">';
+
+  h += '<div class="ctop">';
+  h += '<button class="ctitle" data-pact="edit" data-id="' + esc(p.id) + '">' + esc(payTitleOf(p)) + '</button>';
+  h += '<span class="badge ' + (paid ? 'p-paid' : 'p-unpaid') + '">' + (paid ? '✅ 입금완료' : '💰 입금전') + '</span>';
+  h += '</div>';
+
+  var meta = [];
+  if(p.product) meta.push('<span><span class="k">제품</span> ' + esc(p.product) + (p.qty ? ' × ' + esc(p.qty) : '') + '</span>');
+  else if(p.qty) meta.push('<span><span class="k">수량</span> ' + esc(p.qty) + '</span>');
+  if(p.depositor) meta.push('<span><span class="k">입금자</span> ' + esc(p.depositor) + '</span>');
+  meta.push('<span><span class="k">결제</span> ' + esc(p.method || '계좌이체') + '</span>');
+  meta.push('<span><span class="k">세금계산서</span> <b style="font-weight:800;white-space:nowrap;color:' + (p.tax === '발행완료' ? '#15803D' : 'var(--ink3)') + '">' + esc(p.tax || '미발행') + '</b></span>');
+  h += '<div class="cmeta">' + meta.join('') + '</div>';
+  if(p.phone){
+    h += '<div class="cmeta" style="margin-top:5px"><span style="white-space:nowrap">📞 <a href="' + esc(telHref(p.phone)) + '" style="text-decoration:none;font-weight:800;color:var(--ink)">' + esc(p.phone) + '</a></span></div>';
+  }
+
+  h += payAmount(p) ? ('<div class="payamt">' + esc(commaNum(p.amount)) + '<span class="w">원</span></div>')
+                    : '<div class="payamt empty">금액 미입력</div>';
+
+  h += '<div class="cdue cdates" style="gap:4px 12px">'
+    + '<span>📤 <span class="k" style="font-weight:700">발송</span> <b style="font-weight:800;color:var(--ink)">' + esc(ydate(p.shipDate) || '—') + '</b></span>'
+    + '<span>💰 <span class="k" style="font-weight:700">입금</span> <b style="font-weight:800;color:' + (paid ? '#15803D' : 'var(--ink3)') + '">' + (paid ? esc(ydate(p.payDate) || '완료') : '미입금') + '</b></span>'
+    + '</div>';
+
+  if(p.note) h += '<div class="ctext" style="font-size:12.5px;color:var(--ink3)">비고: ' + esc(p.note) + '</div>';
+
+  if(p.phone){
+    h += '<div class="contactrow">'
+      + '<a class="callbtn" href="' + esc(telHref(p.phone)) + '">📞 전화 걸기</a>'
+      + '<a class="smsbtn" href="' + esc(paySmsHref(p)) + '">💬 문자 보내기</a>'
+      + '</div>';
+  }
+
+  h += '<div class="paytog">'
+    + '<button data-pact="pay" data-id="' + esc(p.id) + '" data-to="unpaid" class="' + (!paid ? 'on was' : '') + '">💰 입금전</button>'
+    + '<button data-pact="pay" data-id="' + esc(p.id) + '" data-to="paid" class="' + (paid ? 'on' : '') + '">✅ 입금완료</button>'
+    + '</div>';
+
+  h += '<div class="cacts">'
+    + '<button data-pact="edit" data-id="' + esc(p.id) + '">✏️ 수정</button>'
+    + '<button data-pact="dup" data-id="' + esc(p.id) + '">📄 복제</button>'
+    + '<button class="del" data-pact="del" data-id="' + esc(p.id) + '">🗑 삭제</button>'
+    + '</div>';
+
+  h += '</article>';
+  return h;
+}
+
+function payEmptyHTML(){
+  return '<div class="empty"><div class="big">💰</div>'
+    + '<h3>등록된 입금내역이 없습니다</h3>'
+    + '<p>아래 <b>+ 입금 등록</b>을 눌러 업체명·제품·금액을 적어보세요.</p>'
+    + '<button class="btn primary" style="max-width:240px;margin:0 auto" data-pact="add">+ 첫 입금 등록</button>'
+    + '</div>';
+}
+
+function renderPayList(){
+  var host = $('#payList');
+  if(!host) return;
+  var arr = filteredPayments();
+  if(!arr.length){
+    host.innerHTML = payments.length
+      ? '<div class="empty"><div class="big">🔍</div><h3>조건에 맞는 입금내역이 없습니다</h3><p>필터나 검색어를 바꿔보세요.</p></div>'
+      : payEmptyHTML();
+    return;
+  }
+  host.innerHTML = arr.map(payCardHTML).join('');
+}
+
+/* ── 입금 상태 토글 ── */
+function setPayPaid(id, toPaid){
+  var p = payments.find(function(x){ return x.id === id; });
+  if(!p) return;
+  if(!!p.paid === !!toPaid){ toast('이미 ' + payStatusText(p) + '입니다'); return; }
+  p.paid = !!toPaid;
+  p.updatedAt = new Date().toISOString();
+  if(p.paid){
+    if(!p.payDate){ p.payDate = todayStr(); p.payAuto = true; }
+    p.paidAt = new Date().toISOString();
+  }else{
+    if(p.payAuto) p.payDate = '';
+    p.payAuto = false;
+    p.paidAt = '';
+  }
+  savePayments();
+  renderPay();
+  toast(p.paid ? '✅ 입금완료로 바꿨습니다' + (p.payDate ? ' · 입금일 ' + ydate(p.payDate) : '') : '💰 입금전으로 되돌렸습니다', 'ok');
+}
+
+/* ── 입금 폼 ── */
+var payEditId = null;
+var payFormPaid = false;
+var payFormTax = '미발행';
+
+function setPayFormStatus(paid){
+  payFormPaid = !!paid;
+  $$('#p-status button').forEach(function(b){
+    b.classList.toggle('on', (b.getAttribute('data-ps') === '입금완료') === payFormPaid);
+  });
+  var pd = $('#p-paydate');
+  if(payFormPaid && pd && !pd.value){ pd.value = todayStr(); }
+  updatePayPhoneActs();
+}
+function setPayFormTax(t){
+  payFormTax = (t === '발행완료') ? '발행완료' : '미발행';
+  $$('#p-tax button').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-tax') === payFormTax); });
+}
+function syncPayTotal(){
+  var v = numOnly($('#p-amount').value);
+  var n = Number(v);
+  if(!isFinite(n)) n = 0;
+  $('#p-total').textContent = '총액 ' + n.toLocaleString('ko-KR') + '원' + (n ? '' : ' (금액을 입력하세요)');
+}
+function updatePayPhoneActs(){
+  var box = $('#p-phoneacts');
+  if(!box) return;
+  var num = phoneDigits($('#p-phone').value);
+  if(num.length < 4){ box.hidden = true; return; }
+  box.hidden = false;
+  $('#p-call').href = 'tel:' + num;
+  var body = paySmsBody({
+    client: $('#p-client').value.trim(),
+    product: $('#p-product').value.trim(),
+    qty: $('#p-qty').value.trim(),
+    amount: numOnly($('#p-amount').value),
+    shipDate: $('#p-ship').value,
+    payDate: $('#p-paydate').value,
+    paid: payFormPaid
+  });
+  var sep = /iPhone|iPad|iPod/.test(navigator.userAgent) ? '&' : '?';
+  $('#p-sms').href = 'sms:' + num + sep + 'body=' + encodeURIComponent(body);
+}
+
+function openPayForm(id){
+  payEditId = id || null;
+  var p = id ? payments.find(function(x){ return x.id === id; }) : null;
+  var isNew = !p;
+  $('#payTitle').textContent = isNew ? '입금 등록' : '입금 수정';
+  $('#btnDeletePay').hidden = isNew;
+
+  $('#p-client').value = p ? (p.client || '') : '';
+  $('#p-phone').value = p ? (p.phone || '') : '';
+  $('#p-product').value = p ? (p.product || '') : '';
+  $('#p-qty').value = p ? (p.qty || '') : '';
+  $('#p-amount').value = p ? commaNum(p.amount) : '';
+  $('#p-ship').value = p ? (p.shipDate || '') : todayStr();
+  $('#p-paydate').value = p ? (p.payDate || '') : '';
+  $('#p-depositor').value = p ? (p.depositor || '') : '';
+  $('#p-method').value = p ? (p.method || '계좌이체') : '계좌이체';
+  $('#p-note').value = p ? (p.note || '') : '';
+  setPayFormTax(p ? (p.tax || '미발행') : '미발행');
+  setPayFormStatus(p ? !!p.paid : false);
+  syncPayTotal();
+  updatePayPhoneActs();
+
+  $('#p-meta').textContent = p
+    ? ('등록 ' + stamp(p.createdAt) + ' · 최근수정 ' + stamp(p.updatedAt))
+    : '발송날짜는 오늘로 채워집니다. 입금완료로 바꾸면 입금일도 오늘로 자동 입력됩니다.';
+
+  showModal('payModal');
+  setTimeout(function(){ $('#p-client').focus(); }, 120);
+}
+
+function savePayForm(){
+  var client = $('#p-client').value.trim();
+  var product = $('#p-product').value.trim();
+  if(!client && !product){
+    toast('업체명이나 제품명을 입력하세요', 'err');
+    $('#p-client').focus();
+    return;
+  }
+  var nowIso = new Date().toISOString();
+  var p;
+  if(payEditId) p = payments.find(function(x){ return x.id === payEditId; });
+  if(!p){
+    p = { id: uidPay(), createdAt: nowIso, payAuto: false };
+    payments.push(p);
+  }
+  p.client = client;
+  p.product = product;
+  p.qty = $('#p-qty').value.trim();
+  p.amount = numOnly($('#p-amount').value);
+  p.phone = formatPhone($('#p-phone').value);
+  p.depositor = $('#p-depositor').value.trim();
+  p.method = $('#p-method').value || '계좌이체';
+  p.tax = payFormTax;
+  p.note = $('#p-note').value.trim();
+  p.shipDate = $('#p-ship').value || '';
+  p.paid = !!payFormPaid;
+  p.updatedAt = nowIso;
+
+  var pd = $('#p-paydate').value || '';
+  if(p.paid){
+    if(!pd){
+      pd = todayStr();
+      p.payAuto = true;
+    }else{
+      p.payAuto = false;
+    }
+    p.payDate = pd;
+    p.paidAt = p.paidAt || nowIso;
+  }else{
+    p.payDate = '';
+    p.payAuto = false;
+    p.paidAt = '';
+  }
+
+  normalizePayment(p);
+  savePayments();
+  hideModal('payModal');
+  renderPay();
+  toast(payEditId ? '입금내역을 수정했습니다' : '입금내역을 등록했습니다', 'ok');
+  payEditId = null;
+}
+
+function delPay(id){
+  var p = payments.find(function(x){ return x.id === id; });
+  if(!p) return;
+  if(!confirm('「' + payTitleOf(p) + (p.product ? ' / ' + p.product : '') + '」 입금내역을 삭제할까요?\n삭제한 내용은 되돌릴 수 없습니다.')) return;
+  payments = payments.filter(function(x){ return x.id !== id; });
+  savePayments(); renderPay();
+  hideModal('payModal');
+  toast('삭제했습니다');
+}
+function dupPay(id){
+  var p = payments.find(function(x){ return x.id === id; });
+  if(!p) return;
+  var c = JSON.parse(JSON.stringify(p));
+  c.id = uidPay();
+  c.createdAt = new Date().toISOString();
+  c.shipDate = todayStr();
+  c.payDate = '';
+  c.paid = false;
+  c.paidAt = '';
+  c.payAuto = false;
+  c.updatedAt = c.createdAt;
+  payments.push(c);
+  savePayments(); renderPay();
+  toast('복제했습니다 (입금전)');
+}
+
+/* ── 내보내기 / 요약 ── */
+function exportPayCSV(){
+  var arr = filteredPayments();
+  if(!arr.length){ toast('내보낼 입금내역이 없습니다', 'err'); return; }
+  var head = ['입금상태','업체명','제품명','수량','금액','발송날짜','입금일','전화번호','입금자명','결제수단','세금계산서','비고','등록일시'];
+  var rows = arr.map(function(p){
+    return [
+      payStatusText(p), p.client, p.product, p.qty, numOnly(p.amount), p.shipDate || '', p.payDate || '',
+      p.phone, p.depositor, p.method, p.tax, p.note, stamp(p.createdAt)
+    ].map(function(v){ return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; }).join(',');
+  });
+  var csv = '\uFEFF' + head.join(',') + '\r\n' + rows.join('\r\n');
+  download('오리온글로벌_입금내역_' + todayStr() + '.csv', csv, 'text/csv;charset=utf-8');
+  toast(arr.length + '건을 CSV로 내보냈습니다', 'ok');
+}
+
+function buildPaySummary(){
+  var unpaid = payments.filter(function(p){ return !p.paid; });
+  var paid = payments.filter(function(p){ return p.paid; });
+  var todayIn = paid.filter(function(p){ return p.payDate === todayStr(); });
+  var out = [];
+  out.push('💰 오리온글로벌 입금내역');
+  out.push(dateLabel(todayStr()) + ' 기준');
+  out.push('');
+  out.push('▶ 전체 ' + payments.length + '건 · ' + wonFull(paySum(payments)));
+  out.push('   · 입금완료 ' + paid.length + '건 · ' + wonFull(paySum(paid)));
+  out.push('   · 입금전(미수금) ' + unpaid.length + '건 · ' + wonFull(paySum(unpaid)));
+  if(todayIn.length){
+    out.push('');
+    out.push('[ 오늘 입금 ' + todayIn.length + '건 · ' + wonFull(paySum(todayIn)) + ' ]');
+    todayIn.forEach(function(p, i){
+      out.push((i+1) + '. ' + payTitleOf(p) + (p.product ? ' / ' + p.product : '') + ' · ' + wonFull(payAmount(p)));
+    });
+  }
+  out.push('');
+  if(unpaid.length){
+    out.push('[ 미입금 ' + unpaid.length + '건 · ' + wonFull(paySum(unpaid)) + ' ]');
+    unpaid.forEach(function(p, i){
+      var line = (i+1) + '. ' + payTitleOf(p) + (p.product ? ' / ' + p.product : '');
+      if(p.amount) line += ' · ' + wonFull(payAmount(p));
+      out.push(line);
+      var sub = [];
+      if(p.shipDate) sub.push('발송 ' + p.shipDate);
+      if(p.phone) sub.push('☎ ' + p.phone);
+      if(p.method) sub.push(p.method);
+      if(sub.length) out.push('   · ' + sub.join(' / '));
+    });
+  }else{
+    out.push('미입금 건이 없습니다.');
+  }
+  out.push('');
+  out.push('— 오리온글로벌 업무일지');
+  return out.join('\n');
+}
+
+function wipePayments(){
+  if(!payments.length){ toast('삭제할 입금내역이 없습니다'); return; }
+  if(!confirm('모든 입금내역 ' + payments.length + '건을 삭제합니다.\n삭제 전 JSON 백업을 권장합니다. 계속할까요?')) return;
+  if(!confirm('마지막 확인: 정말 입금내역을 모두 삭제할까요? 되돌릴 수 없습니다.')) return;
+  payments = [];
+  savePayments(); renderPay();
+  toast('모든 입금내역을 삭제했습니다');
+}
+
+/* ── 입금내역 이벤트 ── */
+function bindPayEvents(){
+  var tabs = $('#catTabs');
+  if(tabs){
+    tabs.addEventListener('click', function(e){
+      var b = e.target.closest('[data-cat]');
+      if(b) setCategory(b.getAttribute('data-cat'));
+    });
+  }
+  if($('#btnAddPay')) $('#btnAddPay').addEventListener('click', function(){ openPayForm(null); });
+
+  if($('#payStats')){
+    $('#payStats').addEventListener('click', function(e){
+      var b = e.target.closest('[data-pfilter]');
+      if(!b) return;
+      ui.pfilter = b.getAttribute('data-pfilter');
+      renderPay();
+    });
+  }
+  if($('#payChips')){
+    $('#payChips').addEventListener('click', function(e){
+      var b = e.target.closest('[data-pfilter]');
+      if(!b) return;
+      ui.pfilter = b.getAttribute('data-pfilter');
+      renderPay();
+    });
+  }
+
+  var pTimer = null;
+  if($('#pSearch')){
+    $('#pSearch').addEventListener('input', function(){
+      var v = this.value.trim();
+      $('#pSearchClear').hidden = !v;
+      clearTimeout(pTimer);
+      pTimer = setTimeout(function(){ ui.pq = v; renderPay(); }, 180);
+    });
+  }
+  if($('#pSearchClear')){
+    $('#pSearchClear').addEventListener('click', function(){
+      $('#pSearch').value = ''; ui.pq = ''; this.hidden = true; renderPay(); $('#pSearch').focus();
+    });
+  }
+  if($('#pSortSel')){
+    $('#pSortSel').addEventListener('change', function(){ ui.psort = this.value; renderPay(); });
+  }
+
+  if($('#payList')){
+    $('#payList').addEventListener('click', function(e){
+      var b = e.target.closest('[data-pact]');
+      if(!b) return;
+      var act = b.getAttribute('data-pact'), id = b.getAttribute('data-id');
+      if(act === 'edit') openPayForm(id);
+      else if(act === 'del') delPay(id);
+      else if(act === 'dup') dupPay(id);
+      else if(act === 'pay') setPayPaid(id, b.getAttribute('data-to') === 'paid');
+      else if(act === 'add') openPayForm(null);
+    });
+  }
+
+  if($('#p-status')){
+    $('#p-status').addEventListener('click', function(e){
+      var b = e.target.closest('button[data-ps]');
+      if(b) setPayFormStatus(b.getAttribute('data-ps') === '입금완료');
+    });
+  }
+  if($('#p-tax')){
+    $('#p-tax').addEventListener('click', function(e){
+      var b = e.target.closest('button[data-tax]');
+      if(b) setPayFormTax(b.getAttribute('data-tax'));
+    });
+  }
+  if($('#btnSavePay')) $('#btnSavePay').addEventListener('click', savePayForm);
+  if($('#btnDeletePay')) $('#btnDeletePay').addEventListener('click', function(){ if(payEditId) delPay(payEditId); });
+
+  if($('#p-amount')){
+    $('#p-amount').addEventListener('input', function(){ syncPayTotal(); updatePayPhoneActs(); });
+    $('#p-amount').addEventListener('blur', function(){ this.value = commaNum(this.value); syncPayTotal(); });
+  }
+  if($('#p-phone')){
+    $('#p-phone').addEventListener('input', function(){
+      var d = phoneDigits(this.value);
+      if(d.length >= 9 || /[^0-9]/.test(this.value)) this.value = formatPhone(this.value);
+      else this.value = d;
+      updatePayPhoneActs();
+    });
+    $('#p-phone').addEventListener('blur', function(){ this.value = formatPhone(this.value); updatePayPhoneActs(); });
+  }
+  ['#p-client', '#p-product', '#p-qty', '#p-ship', '#p-paydate'].forEach(function(sel){
+    if($(sel)) $(sel).addEventListener('input', updatePayPhoneActs);
+    if($(sel)) $(sel).addEventListener('change', updatePayPhoneActs);
+  });
+
+  if($('#pBtnCsv')) $('#pBtnCsv').addEventListener('click', exportPayCSV);
+  if($('#pBtnSummary')) $('#pBtnSummary').addEventListener('click', function(){ copyText(buildPaySummary()); });
+  if($('#btnPayCsv')) $('#btnPayCsv').addEventListener('click', exportPayCSV);
+  if($('#btnPaySummary')) $('#btnPaySummary').addEventListener('click', function(){ copyText(buildPaySummary()); });
+  if($('#btnWipePay')) $('#btnWipePay').addEventListener('click', wipePayments);
+}
+
+/* ── 17. 시작 ───────────────────────────────────────────── */
 var started = false;
 function init(){
   if(started) return;
@@ -2221,9 +3016,11 @@ function init(){
   buildStatusSeg();
   buildRegionChips();
   bindEvents();
+  bindPayEvents();
   setupManifest();
   setVol(Math.round((settings.volume || 0.8) * 100));
   renderAll();
+  renderPay();
 
   if(settings.monitorOn){
     monitorTimer = setInterval(tick, 15000);
